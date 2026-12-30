@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Porta i progressi nell'app</title>
-<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;background:#121914;color:#fff;font:18px/1.45 system-ui;text-align:center}h1{font-size:24px;margin:0}p{margin:0;max-width:420px}a.b{display:inline-block;padding:16px 28px;border-radius:12px;background:#ffd400;color:#111;font-weight:700;text-decoration:none}</style></head>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;background:#121914;color:#fff;font:18px/1.45 system-ui;text-align:center}h1{font-size:24px;margin:0}p{margin:0;max-width:420px}a.b{display:inline-block;padding:16px 28px;border-radius:12px;background:#ffd400;color:#111;font-weight:700;text-decoration:none}[hidden]{display:none!important}</style></head>
 <body><h1 id="t">Porta i progressi nell'app</h1><p id="p">Un momento…</p><a class="b" id="b" hidden>PORTA NELL'APP</a>
 <script>
 // Legge i progressi salvati in questo browser e li consegna all'app con un link. Non manda niente in rete.
@@ -24,11 +24,13 @@
   }
   (async function(){
     var x=await codifica(d);
-    // Android taglia i link troppo lunghi: prima rinuncio ai fantasmi delle gare
+    // Android taglia i link troppo lunghi: prima rinuncio alle foto dell'album, poi ai fantasmi delle gare
+    var foto=false;
+    if(x.length>200000&&d.r4x4album){delete d.r4x4album;foto=true;x=await codifica(d)}
     if(x.length>200000){Object.keys(d).forEach(function(c){if(/^ghost_/.test(c))delete d[c]});x=await codifica(d)}
     if(x.length>400000) return dillo('I progressi sono troppo grandi per passare all\'app. Scrivici e ti aiutiamo.');
     var b=document.getElementById('b');b.href=q.get('app')+'://progressi?k='+k+'&d='+x;b.hidden=false;
-    dillo('Ho trovato i tuoi progressi. Tocca il pulsante e torni nel gioco.');
+    dillo('Ho trovato i tuoi progressi. Tocca il pulsante e torni nel gioco.'+(foto?' Le foto dell\'album pesano troppo: restano in questo browser.':''));
   })().catch(function(){dillo('Questo browser è troppo vecchio per farlo. Aggiorna Chrome e riprova.')});
 })();
 </script></body></html>
