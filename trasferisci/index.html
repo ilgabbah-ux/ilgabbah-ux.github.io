@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Porta i progressi nell'app</title>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;background:#121914;color:#fff;font:18px/1.45 system-ui;text-align:center}h1{font-size:24px;margin:0}p{margin:0;max-width:420px}a.b{display:inline-block;padding:16px 28px;border-radius:12px;background:#ffd400;color:#111;font-weight:700;text-decoration:none}</style></head>
+<body><h1 id="t">Porta i progressi nell'app</h1><p id="p">Un momento…</p><a class="b" id="b" hidden>PORTA NELL'APP</a>
+<script>
+// Legge i progressi salvati in questo browser e li consegna all'app con un link. Non manda niente in rete.
+(function(){
+  var APP={
+    'it.offroadpiemonte.camp4x4':['4x4 Camp',/^(camp3d-|ridotte-|r4x4|ghost_)/,'camp3d-v1'],
+    'it.endurodrinkingteam.kingdom':['EDT Kingdom',/^(edtKingdom_|edtk|edt-giro-easy-(code|nick)$)/,'edtKingdom_v1']
+  };
+  var q=new URLSearchParams(location.search),id=(q.get('app')||'').replace(/\.prova$/,''),a=APP.hasOwnProperty(id)&&APP[id],k=q.get('k')||'';
+  function dillo(t){document.getElementById('p').textContent=t}
+  if(!a||!/^[0-9a-f]{32}$/.test(k)) return dillo('Apri questa pagina dal gioco, col pulsante "Porta i progressi".');
+  document.getElementById('t').textContent=a[0]+': porta i progressi nell\'app';
+  var d={},n=0;
+  try{for(var i=0;i<localStorage.length;i++){var c=localStorage.key(i);if(a[1].test(c)){d[c]=localStorage.getItem(c);n++}}}catch(e){}
+  if(!d[a[2]]) return dillo('In questo browser non ci sono progressi di '+a[0]+'. Se giocavi con un altro browser, apri lì questa stessa pagina; altrimenti torna nel gioco e tocca "Inizio da zero".');
+  async function codifica(o){
+    var s=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'));
+    var u=new Uint8Array(await new Response(s).arrayBuffer()),t='';for(var i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+    return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  (async function(){
+    var x=await codifica(d);
+    // Android taglia i link troppo lunghi: prima rinuncio ai fantasmi delle gare
+    if(x.length>200000){Object.keys(d).forEach(function(c){if(/^ghost_/.test(c))delete d[c]});x=await codifica(d)}
+    if(x.length>400000) return dillo('I progressi sono troppo grandi per passare all\'app. Scrivici e ti aiutiamo.');
+    var b=document.getElementById('b');b.href=q.get('app')+'://progressi?k='+k+'&d='+x;b.hidden=false;
+    dillo('Ho trovato i tuoi progressi. Tocca il pulsante e torni nel gioco.');
+  })().catch(function(){dillo('Questo browser è troppo vecchio per farlo. Aggiorna Chrome e riprova.')});
+})();
+</script></body></html>
