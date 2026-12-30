@@ -8,7 +8,8 @@
 (function(){
   var APP={
     'it.offroadpiemonte.camp4x4':['4x4 Camp',/^(camp3d-|ridotte-|r4x4|ghost_)/,'camp3d-v1'],
-    'it.endurodrinkingteam.kingdom':['EDT Kingdom',/^(edtKingdom_|edtk|edt-giro-easy-(code|nick)$)/,'edtKingdom_v1']
+    'it.endurodrinkingteam.kingdom':['EDT Kingdom',/^(edtKingdom_|edtk|edt-giro-easy-(code|nick)$)/,'edtKingdom_v1'],
+    'it.endurodrinkingteam.giroeasy':['Giro Easy',/^edt-(?:giro-easy-(?!foto$)|next-|v2-|tilt|xmas|sera-|unlock-seen:|lite|twa|boot$|btnsize$|cam$|cloud-|dev$|diff$|explained$|extra$|ghost-v1$|guida3d$|hub$|joy-tip$|lb-hard$|lefty$|music$|mypos$|news-seen$|perf$|ph-hide$|podio$|quality2$|radio-live$|reset-ice-167$|rot-hint$|rotN$|safefx$|src$|steer$|switch-guida3d$|thumb-tip$|trick-tip$|vibra$|vid$|welcome$)/,'edt-giro-easy-v15']
   };
   var q=new URLSearchParams(location.search),id=(q.get('app')||'').replace(/\.prova$/,''),a=APP.hasOwnProperty(id)&&APP[id],k=q.get('k')||'';
   function dillo(t){document.getElementById('p').textContent=t}
@@ -16,6 +17,10 @@
   document.getElementById('t').textContent=a[0]+': porta i progressi nell\'app';
   var d={},n=0;
   try{for(var i=0;i<localStorage.length;i++){var c=localStorage.key(i);if(a[1].test(c)){d[c]=localStorage.getItem(c);n++}}}catch(e){}
+  // auto=1: l'app chiede di tornare indietro da sola; se il browser lo blocca resta il pulsante
+  var auto=q.get('auto')==='1';
+  function torna(link,testo){var b=document.getElementById('b');b.href=link;if(testo)b.textContent=testo;b.hidden=false;if(auto)location.href=link}
+  if(!d[a[2]]&&auto){dillo('In questo browser non ci sono progressi di '+a[0]+'.');return torna(q.get('app')+'://progressi?k='+k+'&vuoto=1','TORNA AL GIOCO')}
   if(!d[a[2]]) return dillo('In questo browser non ci sono progressi di '+a[0]+'. Se giocavi con un altro browser, apri lì questa stessa pagina; altrimenti torna nel gioco e tocca "Inizio da zero".');
   async function codifica(o){
     var s=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'));
@@ -27,10 +32,11 @@
     // Android taglia i link troppo lunghi: prima rinuncio alle foto dell'album, poi ai fantasmi delle gare
     var foto=false;
     if(x.length>200000&&d.r4x4album){delete d.r4x4album;foto=true;x=await codifica(d)}
-    if(x.length>200000){Object.keys(d).forEach(function(c){if(/^ghost_/.test(c))delete d[c]});x=await codifica(d)}
+    if(x.length>200000){Object.keys(d).forEach(function(c){if(/^(ghost_|edt-ghost)/.test(c))delete d[c]});x=await codifica(d)}
     if(x.length>400000) return dillo('I progressi sono troppo grandi per passare all\'app. Scrivici e ti aiutiamo.');
-    var b=document.getElementById('b');b.href=q.get('app')+'://progressi?k='+k+'&d='+x;b.hidden=false;
+    var link=q.get('app')+'://progressi?k='+k+'&d='+x;
     dillo('Ho trovato i tuoi progressi. Tocca il pulsante e torni nel gioco.'+(foto?' Le foto dell\'album pesano troppo: restano in questo browser.':''));
+    torna(link);
   })().catch(function(){dillo('Questo browser è troppo vecchio per farlo. Aggiorna Chrome e riprova.')});
 })();
 </script></body></html>
